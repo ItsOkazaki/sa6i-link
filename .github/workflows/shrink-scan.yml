@@ -101,7 +101,7 @@ jobs:
           grep -q "machete" machete.txt || { echo "cargo-machete did not run"; exit 1; }
           echo "all three scanners ran"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dead-code-scan
