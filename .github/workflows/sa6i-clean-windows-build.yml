@@ -82,7 +82,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cp "$RUNNER_TEMP/Sa6iLink.zip" "$RUNNER_TEMP/Sa6iLink.zip.sha256" "$RUNNER_TEMP/"
           mkdir -p "$RUNNER_TEMP/bridge/ci-desktop-full"
           mv "$RUNNER_TEMP/Sa6iLink.zip" "$RUNNER_TEMP/Sa6iLink.zip.sha256" "$RUNNER_TEMP/bridge/ci-desktop-full/"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/bridge/ci-desktop-full/SOURCE-COMMIT.txt"
