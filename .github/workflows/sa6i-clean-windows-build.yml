@@ -4,8 +4,9 @@ name: Sa6i Clean Windows integration build
 
 on:
   push:
-    branches: [arena/077ce3b0-sa6i-link]
+    branches: [arena/077ce3b0-sa6i-link, arena/d5e5ce7a-sa6i-link]
     paths:
+      - '.github/workflows/sa6i-clean-windows-build.yml'
       - 'desktop/**'
       - 'core/**'
       - 'sa6i/clean/native_embed.*'
