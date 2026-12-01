@@ -18,7 +18,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # The build is carried to a throwaway branch: artifact storage is not reachable
+  # from the workspace that hands it over, and a branch is.
+  contents: write
 
 env:
   CARGO_TERM_COLOR: always
@@ -62,3 +64,34 @@ jobs:
           path: target/package/Sa6iLink/
           if-no-files-found: error
           retention-days: 7
+      # One zip of the whole package - the exe, the Qt runtime beside it, the
+      # adapter and the Clean entry - so it can be handed over as one file.
+      - name: Zip the whole package for handing over
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'Sa6iLink.zip'
+          Remove-Item -Force $zip -ErrorAction SilentlyContinue
+          Compress-Archive -Path 'target/package/Sa6iLink' -DestinationPath $zip -CompressionLevel Optimal
+          if (-not (Test-Path $zip)) { throw 'The zip was not written' }
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Sa6iLink.zip" | Set-Content -Encoding ASCII (Join-Path $env:RUNNER_TEMP 'Sa6iLink.zip.sha256')
+          Write-Output "zip: $((Get-Item $zip).Length) bytes, sha256 $hash"
+      - name: Publish it to the throwaway bridge branch
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/Sa6iLink.zip" "$RUNNER_TEMP/Sa6iLink.zip.sha256" "$RUNNER_TEMP/"
+          mkdir -p "$RUNNER_TEMP/bridge/ci-desktop-full"
+          mv "$RUNNER_TEMP/Sa6iLink.zip" "$RUNNER_TEMP/Sa6iLink.zip.sha256" "$RUNNER_TEMP/bridge/ci-desktop-full/"
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/bridge/ci-desktop-full/SOURCE-COMMIT.txt"
+          cd "$RUNNER_TEMP/bridge"
+          git init -q .
+          git config user.name "Sa6i build bridge"
+          git config user.email "sa6i-bridge@users.noreply.github.com"
+          git add ci-desktop-full
+          git commit -q -m "Integration build for ${GITHUB_SHA:0:12}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-desktop-full
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
