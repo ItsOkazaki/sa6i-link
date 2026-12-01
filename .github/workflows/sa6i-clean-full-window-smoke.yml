@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sa6i-clean-win7-integration-investigation
           path: app
@@ -82,7 +82,7 @@ jobs:
       SA6I_SYNTHETIC_QT_BACKEND: ${{ matrix.qt_backend }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sa6i-clean-win7-integration-investigation
           path: app

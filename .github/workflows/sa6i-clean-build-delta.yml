@@ -14,13 +14,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sa6i-clean-win7-integration-investigation
           path: before
           run-id: 44827105490
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sa6i-clean-win7-integration-investigation
           path: after
@@ -82,7 +82,7 @@ jobs:
       matrix:
         group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: sa6i-build-delta
       - name: Emit segment 1
